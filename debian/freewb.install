@@ -1,0 +1,8 @@
+usr/bin/
+etc/xdg/autostart/org.freewb.desktop
+usr/share/applications/org.freewb.settings.desktop
+usr/share/dbus-1/services/
+usr/lib/*/freewb/
+usr/share/freewb/
+usr/share/locale/*/LC_MESSAGES/freewb.mo
+usr/share/icons/hicolor/scalable/apps/freewb.svg

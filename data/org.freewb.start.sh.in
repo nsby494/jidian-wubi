@@ -1,0 +1,25 @@
+#!/bin/bash
+if [ ! -d $HOME/.local/freewb ];then
+	mkdir $HOME/.local/freewb -p
+fi
+
+if [ ! -d "$HOME/.local/freewb/data" ]; then
+	cp -r @CMAKE_INSTALL_PREFIX@/share/freewb/data "$HOME/.local/freewb/"
+elif [ ! -f "$HOME/.local/freewb/data/mb/default/pinyin.mb" ]; then
+	cp -r @CMAKE_INSTALL_PREFIX@/share/freewb/data "$HOME/.local/freewb/"
+elif [ ! -f "$HOME/.local/freewb/data/mb/default/wbzx.mb" ]; then
+	cp -r @CMAKE_INSTALL_PREFIX@/share/freewb/data "$HOME/.local/freewb/"
+fi
+
+# run freewb
+
+desktop_env=$(echo "$XDG_CURRENT_DESKTOP" | tr '[:upper:]' '[:lower:]')
+session_type=$(echo "$XDG_SESSION_TYPE" | tr '[:upper:]' '[:lower:]')
+
+if [[ "$desktop_env" == *"ukui"* ]] && [[ "$session_type" == "wayland" ]]; then
+    @FREEWB_INSTALL_BINDIR@/@PROJECT_NAME@-panel
+else
+    export QT_QPA_PLATFORM=xcb
+    @FREEWB_INSTALL_BINDIR@/@PROJECT_NAME@-panel
+    unset QT_QPA_PLATFORM
+fi

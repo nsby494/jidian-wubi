@@ -1,0 +1,49 @@
+include_directories(${PROJECT_SOURCE_DIR}/src/panel)
+
+#Qt工程需要用到的编译开关
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+ 
+#匹配相关源文件与资源文件
+file(GLOB SRC_FILES "*.cpp" "fakekey/*.c")
+file(GLOB UI_FILES "*.ui")
+file(GLOB QRC_FILES "*.qrc")
+
+#寻找Qt依赖库
+find_package(QT NAMES Qt5 REQUIRED)
+find_package(Qt5 ${QT_VERSION} REQUIRED COMPONENTS Core Gui Widgets DBus Svg)
+if (NOT Qt${QT_VERSION_MAJOR}_FOUND)
+    message(FATAL_ERROR "Qt${QT_VERSION_MAJOR} not found!")
+    return()
+endif()
+
+#包含头文件路径
+include_directories(
+    ${PROJECT_SOURCE_DIR}/src
+    ${PROJECT_BINARY_DIR}
+    ${PROJECT_SOURCE_DIR}/src/ipc )
+
+
+#链接外部动态库
+set(EXTERN_LIBS -ldl -lX11 -lXtst -lXext -lpthread)
+
+#编译
+add_executable(${PROJECT_NAME}-panel ${SRC_FILES} ${UI_FILES} ${QRC_FILES})
+
+#链接库
+target_link_libraries(${PROJECT_NAME}-panel PRIVATE
+    Qt${QT_VERSION_MAJOR}::Core 
+    Qt${QT_VERSION_MAJOR}::Gui
+    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt${QT_VERSION_MAJOR}::DBus
+    Qt${QT_VERSION_MAJOR}::Svg
+    ${PROJECT_NAME}-utils
+    ${PROJECT_NAME}-ipc
+    ${PROJECT_NAME}-tools
+    ${EXTERN_LIBS}
+)
+
+
+#安装可执行文件
+install(TARGETS ${PROJECT_NAME}-panel DESTINATION ${FREEWB_INSTALL_BINDIR})
