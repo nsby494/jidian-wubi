@@ -8,8 +8,19 @@ add_executable(FreeWB
     main.mm
     FreeWBIMKController.h
     FreeWBIMKController.mm
+    MacIMKBridge.h
+    MacIMKBridge.mm
     CarbonKeyMap.h
     CarbonKeyMap.cpp
+)
+
+target_include_directories(FreeWB PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+    ${PROJECT_SOURCE_DIR}/src/core
+    ${PROJECT_SOURCE_DIR}/src/ipc
+    ${PROJECT_SOURCE_DIR}/src/utils
+    ${PROJECT_SOURCE_DIR}/src/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 target_compile_options(FreeWB PRIVATE "-fobjc-arc")
