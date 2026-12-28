@@ -114,6 +114,9 @@ message(STATUS "FREEWB_INSTALL_LOCALEDIR: ${FREEWB_INSTALL_LOCALEDIR}")
  
 configure_file(config.h.in ${CMAKE_SOURCE_DIR}/include/config.h IMMEDIATE @ONLY)
 
+set(FREEWB_WBZX_FWI "${CMAKE_BINARY_DIR}/wbzx.fwi")
+set(FREEWB_PY_FWI "${CMAKE_BINARY_DIR}/pinyin.fwi")
+
 add_subdirectory(src)
 add_subdirectory(tools/mb2index)
 add_subdirectory(data)
