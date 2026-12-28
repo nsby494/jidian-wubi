@@ -12,6 +12,43 @@ APP_DIR="$(cd "${CONTENTS_DIR}/.." && pwd)"
 echo "== 组装 ${APP_DIR} =="
 cmake --install "${BUILD_DIR}" --prefix "${CONTENTS_DIR}"
 
+
+# 将非系统 dylib（如 Homebrew 的 opencc、marisa）复制进 Contents/Frameworks 并改为 @rpath，
+# 避免产出的 .app/.pkg 依赖构建机上的 /opt/homebrew 路径。
+bundle_third_party_dylibs() {
+    local target="$1"
+    local deps dep base dir
+    deps=$(otool -L "${target}" | awk 'NR>1 {print $1}')
+    while IFS= read -r dep; do
+        [[ -z "${dep}" ]] && continue
+        case "${dep}" in
+            /System/*|/usr/lib/*|@loader_path/*|@executable_path/*) continue ;;
+            @rpath/*)
+                base="${dep#@rpath/}"
+                for dir in /opt/homebrew/lib /opt/homebrew/opt/*/lib /usr/local/lib /usr/local/opt/*/lib; do
+                    if [[ -f "${dir}/${base}" ]]; then dep="${dir}/${base}"; break; fi
+                done
+                [[ -f "${dep}" ]] || continue
+                ;;
+            *) ;;
+        esac
+        base="$(basename "${dep}")"
+        if [[ ! -f "${FRAMEWORKS_DIR}/${base}" ]]; then
+            cp "${dep}" "${FRAMEWORKS_DIR}/${base}"
+            chmod u+w "${FRAMEWORKS_DIR}/${base}"
+            install_name_tool -id "@rpath/${base}" "${FRAMEWORKS_DIR}/${base}"
+            bundle_third_party_dylibs "${FRAMEWORKS_DIR}/${base}"
+        fi
+        install_name_tool -change "${dep}" "@rpath/${base}" "${target}" 2>/dev/null || true
+    done <<< "${deps}"
+}
+
+FRAMEWORKS_DIR="${CONTENTS_DIR}/Frameworks"
+for bin in "${CONTENTS_DIR}/MacOS/FreeWB" "${FRAMEWORKS_DIR}"/*.dylib; do
+    [[ -f "${bin}" ]] || continue
+    bundle_third_party_dylibs "${bin}"
+done
+
 # Info.plist 引用 freewb.icns；若尚未提供 icns，则从 SVG 生成（macOS sips + iconutil）。
 ICNS="${CONTENTS_DIR}/Resources/freewb.icns"
 PNG="${ROOT_DIR}/resources/icon/freewb.png"

@@ -1,4 +1,5 @@
 // 验证共享 mmap 字典模式下 WbzxEngine / PyEngine 结果与 .mb 传统路径一致。
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <string>

@@ -14,12 +14,26 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install dependencies
-        run: brew install cmake ninja opencc
+        run: brew install cmake ninja marisa
+
+      - name: Build OpenCC 1.4.2 (without tests/plugins)
+        run: |
+          curl -fsSL https://codeload.github.com/BYVoid/OpenCC/tar.gz/refs/tags/ver.1.4.2 -o /tmp/opencc.tar.gz
+          tar xzf /tmp/opencc.tar.gz -C /tmp
+          src="$(ls -d /tmp/OpenCC-* | head -1)"
+          cmake -S "${src}" -B /tmp/opencc-build \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
+            -DENABLE_GTEST=OFF -DENABLE_BENCHMARK=OFF -DBUILD_OPENCC_JIEBA_PLUGIN=OFF \
+            -DCMAKE_INSTALL_PREFIX="${HOME}/opencc"
+          cmake --build /tmp/opencc-build --parallel
+          cmake --install /tmp/opencc-build
 
       - name: Build, test and package
         run: |
           chmod +x scripts/*.sh packaging/macos/*.sh packaging/macos/scripts/*
-          ./scripts/build-macos.sh pkg
+          ./scripts/build-macos.sh pkg \
+            -D FREEWB_OPENCC_LIBRARY="${HOME}/opencc/lib/libopencc.dylib" \
+            -D FREEWB_OPENCC_INCLUDE_DIR="${HOME}/opencc/include"
 
       - name: Upload pkg artifact
         uses: actions/upload-artifact@v4
