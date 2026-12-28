@@ -16,9 +16,13 @@ mkdir -p "${BUILD_DIR}/include"
 sed -e 's/@FREEWB_VERSION@/v4.0 2026.10.10/' -e 's/@PROJECT_NAME@/freewb/' \
     -e 's|@FREEWB_INSTALL_PREFIX@|/usr|g' -e 's|@FREEWB_INSTALL_INCLUDEDIR@|/usr/include|g' \
     -e 's|@FREEWB_INSTALL_LIBDIR@|/usr/lib/freewb|g' -e 's|@FREEWB_INSTALL_DATADIR@|/usr/share|g' \
-    -e 's|@FREEWB_INSTALL_PKGDATADIR@|/usr/share/freewb|g' -e 's|@FREEWB_INSTALL_BINDIR@|/usr/bin|g' \
+    -e "s|@FREEWB_INSTALL_PKGDATADIR@|${BUILD_DIR}/share|g" -e 's|@FREEWB_INSTALL_BINDIR@|/usr/bin|g' \
     -e 's|@FREEWB_INSTALL_LOCALEDIR@|/usr/share/locale|g' \
     "${ROOT_DIR}/config.h.in" > "${BUILD_DIR}/include/config.h"
+mkdir -p "${BUILD_DIR}/share/s2t"
+cp "${PREBUILT}"/*.ocd2 "${BUILD_DIR}/share/s2t/"
+sed "s|@FREEWB_INSTALL_PKGDATADIR@|${BUILD_DIR}/share|g" \
+    data/s2t/s2t.json.in > "${BUILD_DIR}/share/s2t/s2t.json"
 
 cd "${ROOT_DIR}"
 g++ -std=c++17 -O2 -o "${BUILD_DIR}/mb2index" tools/mb2index/mb2index.cpp
@@ -39,7 +43,7 @@ g++ ${CFLAGS} -shared -o "${BUILD_DIR}/libfreewb-engine-wbzx.so" \
     src/engine/freqorder.cpp src/engine/common.cpp src/engine/gb2312filter.cpp \
     src/engine/mmap_dictionary.cpp ${L}
 g++ ${CFLAGS} -shared -o "${BUILD_DIR}/libfreewb-engine-py.so" \
-    src/engine/py.cpp src/engine/freqorder.cpp src/engine/common.cpp ${L}
+    src/engine/py.cpp src/engine/freqorder.cpp src/engine/common.cpp src/engine/mmap_dictionary.cpp ${L}
 g++ ${CFLAGS} -shared -o "${BUILD_DIR}/libfreewb-engine-en.so" src/engine/en.cpp ${L}
 g++ ${CFLAGS} -shared -o "${BUILD_DIR}/libfreewb-engine-wbpy.so" src/engine/wbpy.cpp \
     -L"${BUILD_DIR}" -Wl,-rpath,"${BUILD_DIR}" -lfreewb-engine-wbzx -lfreewb-engine-py ${L}
@@ -78,7 +82,7 @@ for spec in "${TESTS[@]}"; do
         extra_inc="-Isrc/imk"
     fi
     if g++ ${CFLAGS} ${extra_inc} -o "${BUILD_DIR}/${name}" "$src" ${extra_src} \
-        -L"${BUILD_DIR}" -Wl,-rpath,"${BUILD_DIR}" -Wl,-rpath,"${PREBUILT}" ${libs}; then
+        -L"${BUILD_DIR}" -L"${PREBUILT}" -Wl,-rpath,"${BUILD_DIR}" -Wl,-rpath,"${PREBUILT}" ${libs}; then
         if [[ "$name" == "freewb-mmap-dictionary-test" ]]; then
             "${BUILD_DIR}/mb2index" build src/../data/mb/default/wbzx.mb "${BUILD_DIR}/wbzx.fwi" >/dev/null 2>&1 || true
         fi
