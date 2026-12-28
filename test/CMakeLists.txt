@@ -48,6 +48,14 @@ target_include_directories(freewb-user-dict-test PRIVATE ${CMAKE_SOURCE_DIR}/src
 target_link_libraries(freewb-user-dict-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
 add_test(NAME freewb-user-dict-test COMMAND freewb-user-dict-test)
 
+add_executable(freewb-mmap-dictionary-test mmap_dictionary_test.cpp)
+target_include_directories(freewb-mmap-dictionary-test PRIVATE ${CMAKE_SOURCE_DIR}/src/engine ${CMAKE_SOURCE_DIR}/src/utils)
+target_link_libraries(freewb-mmap-dictionary-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
+add_dependencies(freewb-mmap-dictionary-test freewb-dict-index)
+add_test(NAME freewb-mmap-dictionary-test COMMAND freewb-mmap-dictionary-test)
+set_tests_properties(freewb-mmap-dictionary-test PROPERTIES ENVIRONMENT
+    "FREEWB_TEST_MB=${PROJECT_SOURCE_DIR}/data/mb/default/wbzx.mb;FREEWB_TEST_FWI=${CMAKE_BINARY_DIR}/wbzx.fwi")
+
 add_executable(freewb-freq-order-test freq_order_test.cpp)
 target_include_directories(freewb-freq-order-test PRIVATE ${CMAKE_SOURCE_DIR}/src/engine ${CMAKE_SOURCE_DIR}/src/utils)
 target_link_libraries(freewb-freq-order-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
