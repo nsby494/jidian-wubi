@@ -10,6 +10,7 @@ add_library(${PROJECT_NAME}-core SHARED
     punc.cpp
     virtualkeyboard.cpp
     special.cpp
+    sharedenginecore.cpp
     state/idle.cpp
     state/adduserphrase.cpp
     state/deleteuserphrase.cpp

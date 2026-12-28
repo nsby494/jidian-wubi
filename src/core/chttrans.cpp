@@ -25,8 +25,7 @@ void Chttrans::loadPair(const std::string &s2tProfile, const std::string &t2sPro
 
 Chttrans::Chttrans(Freewb *freewb) : freewb_(freewb)
 {
-    loadPair(std::string(), std::string());
-    // available_（简繁）为运行态，仅构造时初始化
+    // 懒加载 OpenCC 数据：仅在真正启用简繁转换时才分配 .ocd2 词库。
     available_ = settings::instance().get_simpTradFlg();
     notifyToolbarProperty();
 }
@@ -57,7 +56,16 @@ void Chttrans::changeAvailable()
 
 void Chttrans::simpToTrad(std::string &text) const
 {
-    if (!available_ || !s2t_)
+    if (!available_)
+    {
+        return;
+    }
+    if (!loadAttempted_)
+    {
+        loadAttempted_ = true;
+        loadPair(std::string(), std::string());
+    }
+    if (!s2t_)
     {
         return;
     }

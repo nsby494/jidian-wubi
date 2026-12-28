@@ -30,7 +30,8 @@ private:
 
 private:
     Freewb *freewb_ = nullptr;
-    std::unique_ptr<opencc::SimpleConverter> s2t_;
+    mutable std::unique_ptr<opencc::SimpleConverter> s2t_;
+    mutable bool loadAttempted_ = false;
     bool available_ = true;
 };
 

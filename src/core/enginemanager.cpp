@@ -1,5 +1,7 @@
 #include "enginemanager.h"
 
+#include "config.h"
+
 #include <cstring>
 #include <string>
 
@@ -9,6 +11,7 @@
 #include "key.h"
 #include "log.h"
 #include "settings.h"
+#include "sharedenginecore.h"
 #include "wbpy.h"
 
 namespace freewb
@@ -48,10 +51,18 @@ void EngineManager::initAllEngines()
     // en engine is always available,but not added to engines vector.
     enEngine_ = std::unique_ptr<En>(new En());
 
+    // 共享 mmap 字典（macOS 路径）；未配置时保持原有 .mb 加载路径。
+#ifdef __APPLE__
+    SharedEngineCore::instance().configure(FREEWB_INSTALL_PKGDATADIR "/data");
+#endif
+    const auto &shared = SharedEngineCore::instance();
+    const MmapDictionary *wbzxDict = shared.wbzxDictionary();
+    const MmapDictionary *pyDict = shared.pyDictionary();
+
     // wbzx engine is available if config is true
     if (settings::instance().get_WbzxEngine())
     {
-        wbzxEngine_ = std::unique_ptr<WbzxEngine>(new WbzxEngine());
+        wbzxEngine_ = std::unique_ptr<WbzxEngine>(new WbzxEngine(wbzxDict));
         const char *wbzxName = wbzxEngine_->name();
         engines_.emplace_back(wbzxName, std::move(wbzxEngine_));
     }
@@ -59,7 +70,7 @@ void EngineManager::initAllEngines()
     // py engine is available if config is true
     if (settings::instance().get_PyEngine())
     {
-        pyEngine_ = std::unique_ptr<PyEngine>(new PyEngine());
+        pyEngine_ = std::unique_ptr<PyEngine>(new PyEngine(pyDict));
         const char *pyName = pyEngine_->name();
         engines_.emplace_back(pyName, std::move(pyEngine_));
     }

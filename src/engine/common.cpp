@@ -323,6 +323,75 @@ bool MbDictionaryTable::loadFromFile(const std::string &path, const char *linePr
     return loadFromStream(in, linePrefix);
 }
 
+bool MbDictionaryTable::loadHeaderFromFile(const std::string &path)
+{
+    std::ifstream in(path, std::ios::binary);
+    if (!in)
+    {
+        return false;
+    }
+    clear();
+    if (!readNulTerminatedField(in, tableName_) || !readNulTerminatedField(in, tableInfo_) ||
+        !readNulTerminatedField(in, tableCreateTime_) || !readNulTerminatedField(in, strEndKeys_) ||
+        !readNulTerminatedField(in, strSpecialKeys_) || !readNulTerminatedField(in, strCodeType_) ||
+        !readNulTerminatedField(in, strStraightUPKeys_))
+    {
+        clear();
+        return false;
+    }
+    uint32_t inputCodeLen = 0;
+    if (!readU32(in, inputCodeLen) || inputCodeLen > 1024)
+    {
+        clear();
+        return false;
+    }
+    {
+        std::vector<char> buf(static_cast<size_t>(inputCodeLen) + 1U);
+        in.read(buf.data(), static_cast<std::streamsize>(inputCodeLen) + 1U);
+        if (!in || static_cast<uint32_t>(in.gcount()) != inputCodeLen + 1U)
+        {
+            clear();
+            return false;
+        }
+        strInputCode_.assign(buf.data());
+    }
+    if (!readExact(in, &cWildChar_, 1) || !readExact(in, &bRule_, 1))
+    {
+        clear();
+        return false;
+    }
+    iCodeLength_ = 4;
+    if (bRule_)
+    {
+        rules_.resize(static_cast<size_t>(iCodeLength_ - 1U));
+        for (uint32_t ri = 0; ri < iCodeLength_ - 1U; ++ri)
+        {
+            if (!readExact(in, &rules_[ri].iFlag, 1) || !readExact(in, &rules_[ri].iWords, 1))
+            {
+                clear();
+                return false;
+            }
+            rules_[ri].cells.resize(static_cast<size_t>(iCodeLength_));
+            for (uint32_t k = 0; k < iCodeLength_; ++k)
+            {
+                EngineRuleCell &cell = rules_[ri].cells[k];
+                if (!readExact(in, &cell.iFlag, 1) || !readExact(in, &cell.iWhich, 1) ||
+                    !readExact(in, &cell.iIndex, 1))
+                {
+                    clear();
+                    return false;
+                }
+            }
+        }
+    }
+    if (!readU32(in, recordCount_))
+    {
+        clear();
+        return false;
+    }
+    return true;
+}
+
 bool MbDictionaryTable::saveToFile(const std::string &path) const
 {
     std::ofstream out(path, std::ios::binary | std::ios::trunc);

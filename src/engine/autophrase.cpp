@@ -193,11 +193,18 @@ bool AutoPhrase::hzKnownInTables(const std::string &hz) const
     {
         return false;
     }
-    for (const auto &rec : owner_.mainDictionaryTable().records())
+    if (const MmapDictionary *shared = owner_.sharedDictionary())
     {
-        if (rec.second == hz)
+        if (shared->containsText(hz)) return true;
+    }
+    else
+    {
+        for (const auto &rec : owner_.mainDictionaryTable().records())
         {
-            return true;
+            if (rec.second == hz)
+            {
+                return true;
+            }
         }
     }
     for (const auto &rec : table_.records())

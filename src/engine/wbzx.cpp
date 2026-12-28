@@ -13,11 +13,13 @@
 namespace freewb
 {
 
-WbzxEngine::WbzxEngine() : autoPhrase_(*this), freqOrder_("freq_order_wb.txt")
+WbzxEngine::WbzxEngine(const MmapDictionary *sharedDictionary)
+    : sharedDict_(sharedDictionary), autoPhrase_(*this), freqOrder_("freq_order_wb.txt")
 {
     clearMbLoadState();
     loadDictionary();
-    initSingleHanziPrimaryCodeFromMbTable();
+    if (sharedDict_ != nullptr) initSingleHanziPrimaryCodeFromShared();
+    else initSingleHanziPrimaryCodeFromMbTable();
     reloadAutoPhraseDictionary();
 }
 
@@ -81,7 +83,22 @@ void WbzxEngine::putKey(const char *strCode)
     CandidatePayload userHits;
     CandidatePayload mainHits;
     userDict_.appendCandidatesForPrefix(prefix, userHits);
-    mbTable_.appendCandidatesForPrefix(prefix, mainHits);
+    if (sharedDict_ != nullptr)
+    {
+        std::vector<std::string_view> texts, codes;
+        sharedDict_->appendCandidatesForPrefixView(prefix, texts, codes);
+        mainHits.texts.reserve(texts.size());
+        mainHits.fullCodes.reserve(codes.size());
+        for (std::size_t i = 0; i < texts.size(); ++i)
+        {
+            mainHits.texts.emplace_back(texts[i]);
+            mainHits.fullCodes.emplace_back(codes[i]);
+        }
+    }
+    else
+    {
+        mbTable_.appendCandidatesForPrefix(prefix, mainHits);
+    }
     filterMainDictCandidates(mainHits);
     mergeCandidatesInCodeOrder(result_, userHits, mainHits);
     autoPhrase_.appendCandidatesForExactCode(prefix, result_);
@@ -130,6 +147,34 @@ void WbzxEngine::initSingleHanziPrimaryCodeFromMbTable()
             }
         }
     }
+}
+
+void WbzxEngine::initSingleHanziPrimaryCodeFromShared()
+{
+    singleHanziPrimaryCode_.clear();
+    for (uint32_t i = 0; i < sharedDict_->recordCount(); ++i)
+    {
+        const auto rec = sharedDict_->recordAt(i);
+        if (!rec.singleChar || rec.code.empty() || !std::isalpha(static_cast<unsigned char>(rec.code[0])))
+        {
+            continue;
+        }
+        const std::string hz(rec.hz);
+        const auto it = singleHanziPrimaryCode_.find(hz);
+        if (it == singleHanziPrimaryCode_.end())
+        {
+            singleHanziPrimaryCode_.emplace(hz, std::string(rec.code));
+        }
+        else if (rec.code.size() > it->second.size())
+        {
+            it->second.assign(rec.code);
+        }
+    }
+}
+
+bool WbzxEngine::hasMainEntry(const std::string &code, const std::string &text) const
+{
+    return sharedDict_ != nullptr ? sharedDict_->hasEntry(code, text) : mbTable_.hasEntry(code, text);
 }
 
 std::string WbzxEngine::primaryWubiCodeForSingleHanziUtf8(const std::string &hz) const
@@ -272,6 +317,20 @@ void WbzxEngine::loadDictionary()
         return;
     }
 
+    if (sharedDict_ != nullptr)
+    {
+        // 共享 mmap 模式：仅加载码表头与造词规则，记录区由 sharedDict_ 提供。
+        if (!mbTable_.loadHeaderFromFile(path))
+        {
+            FREEWB_WARN("Cannot open wubi dictionary header: {}", path);
+        }
+        else
+        {
+            inputCodes_ = mbTable_.strInputCode();
+        }
+        return;
+    }
+
     std::ifstream in(path, std::ios::binary);
     if (!in)
     {
@@ -298,7 +357,8 @@ void WbzxEngine::reloadMainDictionary()
 {
     clearMbLoadState();
     loadDictionary();
-    initSingleHanziPrimaryCodeFromMbTable();
+    if (sharedDict_ != nullptr) initSingleHanziPrimaryCodeFromShared();
+    else initSingleHanziPrimaryCodeFromMbTable();
 }
 
 void WbzxEngine::reloadUserDictionary()
@@ -384,7 +444,7 @@ bool WbzxEngine::addUserWord(const std::string &code, const std::string &text)
     }
 
     bool changed = false;
-    if (mbTable_.hasEntry(code, text))
+    if (hasMainEntry(code, text))
     {
         // 主码表词条：恢复候选，不写 UserWord
         if (userDict_.hasUserEntry(code, text))
@@ -453,7 +513,7 @@ bool WbzxEngine::deleteUserWord(const std::string &code, const std::string &text
     {
         return true;
     }
-    else if (!mbTable_.hasEntry(code, text))
+    else if (!hasMainEntry(code, text))
     {
         FREEWB_ERROR("WbzxEngine::deleteUserWord: entry not found in user dict or main table code={} text={}", code, text);
         return false;

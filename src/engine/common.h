@@ -29,6 +29,8 @@ public:
     bool loadFromStream(std::ifstream &in, const char *linePrefix = nullptr);
     bool saveToStream(std::ofstream &out) const;
     bool loadFromFile(const std::string &path, const char *linePrefix = nullptr);
+    /** 仅解析码表头与造词规则，不加载记录区；供 mmap 共享字典模式读取元数据。 */
+    bool loadHeaderFromFile(const std::string &path);
     bool saveToFile(const std::string &path) const;
     /** 按编码递增顺序追加一条记录（txt 词库导入）；乱序或重复则失败/跳过。 */
     bool appendSortedRecord(const std::string &code, const std::string &text);

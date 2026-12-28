@@ -10,7 +10,8 @@
 namespace freewb
 {
 
-PyEngine::PyEngine() : freqOrder_("freq_order_py.txt")
+PyEngine::PyEngine(const MmapDictionary *sharedDictionary)
+    : sharedDict_(sharedDictionary), freqOrder_("freq_order_py.txt")
 {
     clearMbLoadState();
     loadDictionary();
@@ -80,7 +81,22 @@ void PyEngine::putKey(const char *strCode)
     }
 
     const std::string prefix(strCode);
-    mbTable_.appendCandidatesForPrefix(prefix, result_);
+    if (sharedDict_ != nullptr)
+    {
+        std::vector<std::string_view> texts, codes;
+        sharedDict_->appendCandidatesForPrefixView(prefix, texts, codes);
+        result_.texts.reserve(texts.size());
+        result_.fullCodes.reserve(codes.size());
+        for (std::size_t i = 0; i < texts.size(); ++i)
+        {
+            result_.texts.emplace_back(texts[i]);
+            result_.fullCodes.emplace_back(codes[i]);
+        }
+    }
+    else
+    {
+        mbTable_.appendCandidatesForPrefix(prefix, result_);
+    }
     freqOrder_.applyToCandidates(result_, prefix);
     fillCandidatePayloadPrompts(prefix, result_);
 }
@@ -119,7 +135,7 @@ bool PyEngine::shouldProcessKey(const char *key) const
 
 bool PyEngine::isExactDictionaryKey(const std::string &preedit) const
 {
-    return mbTable_.hasExactCode(preedit);
+    return sharedDict_ != nullptr ? sharedDict_->hasExactCode(preedit) : mbTable_.hasExactCode(preedit);
 }
 
 std::size_t PyEngine::minTopScreenPreeditLength() const
@@ -145,6 +161,19 @@ void PyEngine::loadDictionary()
     const std::string path = userFreewbPath() + "/data/mb/" + relPath;
     if (path.empty())
     {
+        return;
+    }
+
+    if (sharedDict_ != nullptr)
+    {
+        if (!mbTable_.loadHeaderFromFile(path))
+        {
+            FREEWB_ERROR("Cannot open pinyin dictionary header: {}", path);
+        }
+        else
+        {
+            inputCodes_ = mbTable_.strInputCode();
+        }
         return;
     }
 

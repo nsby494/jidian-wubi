@@ -9,6 +9,7 @@
 #include "engine.h"
 #include "freqorder.h"
 #include "ifreewb.h"
+#include "mmap_dictionary.h"
 
 namespace freewb
 {
@@ -19,7 +20,7 @@ using WubiPrimaryCodeLookupCallback = std::function<std::string(const std::strin
 class PyEngine : public IFreewbEngine, public IFreewb
 {
 public:
-    PyEngine();
+    explicit PyEngine(const MmapDictionary *sharedDictionary = nullptr);
     ~PyEngine();
 
     const char *name() const override;
@@ -48,6 +49,7 @@ private:
 
 private:
     MbDictionaryTable mbTable_;
+    const MmapDictionary *sharedDict_ = nullptr;
     FreqOrder freqOrder_;
     WubiPrimaryCodeLookupCallback wubiPrimaryCodeLookupCallback_;
     std::string inputCodes_;
