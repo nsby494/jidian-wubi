@@ -152,6 +152,6 @@ case "$ACTION" in
     build)     do_configure; do_build ;;
     test)      do_configure; do_build; do_test ;;
     bundle)    do_configure; do_build; do_bundle ;;
-    pkg)       need_macos "pkg"; "${ROOT_DIR}/packaging/macos/make-pkg.sh" "${BUILD_DIR}" "${INSTALL_PREFIX}" ;;
+    pkg)       need_macos "pkg"; do_configure; do_build; do_bundle; "${ROOT_DIR}/packaging/macos/make-pkg.sh" "${BUILD_DIR}" "${INSTALL_PREFIX}" ;;
     all)       do_configure; do_build; do_test; do_bundle ;;
 esac
