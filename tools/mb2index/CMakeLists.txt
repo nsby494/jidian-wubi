@@ -1,6 +1,6 @@
 # 离线字典索引编译器：.mb -> .fwi（构建期工具，可在任意平台运行）
 add_executable(mb2index mb2index.cpp)
-set_target_properties(mb2index PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tools")
+set_target_properties(mb2index PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 set(FREEWB_WBZX_FWI "${CMAKE_BINARY_DIR}/wbzx.fwi")
 set(FREEWB_PY_FWI "${CMAKE_BINARY_DIR}/pinyin.fwi")
