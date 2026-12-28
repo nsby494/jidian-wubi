@@ -14,24 +14,16 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install dependencies
+        run: brew install cmake ninja opencc
+
+      - name: Build, test and package
         run: |
-          brew install cmake ninja opencc
+          chmod +x scripts/*.sh packaging/macos/*.sh packaging/macos/scripts/*
+          ./scripts/build-macos.sh pkg
 
-      - name: Configure
-        run: |
-          cmake -S . -B build-macos -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DENABLE_IMK=On \
-            -DENABLE_TEST=On \
-            -DCMAKE_OSX_ARCHITECTURES=arm64
-
-      - name: Build
-        run: cmake --build build-macos --parallel
-
-      - name: Test
-        run: ctest --test-dir build-macos --output-on-failure
-
-      - name: Bundle
-        run: |
-          cmake --install build-macos --prefix "$PWD/FreeWB.app/Contents"
-          ls -la FreeWB.app/Contents
+      - name: Upload pkg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeWB-macOS-pkg
+          path: dist/*.pkg
+          if-no-files-found: error
