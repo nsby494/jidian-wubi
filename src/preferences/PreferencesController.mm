@@ -72,7 +72,7 @@ bool ensureParentDir(NSString *file)
     [NSApp activateIgnoringOtherApps:YES];
 }
 
-- (void)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender
 {
     (void)sender;
     return YES;

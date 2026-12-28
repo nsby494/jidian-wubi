@@ -10,6 +10,7 @@
 #include <memory>
 
 #include "config.h"
+#include "chttrans.h"
 #include "freewb.h"
 #include "key.h"
 #include "settings.h"
@@ -132,7 +133,7 @@ static uint64_t fnv1aAppend(uint64_t hash, const void *data, size_t len)
     const bool handled = _engine->processKeyPress(sym, state);
 
     // IMK 通常不投递 NSKeyUp；中英切换键需要"按下再抬起"，此处在按下且无修饰键时立即补发释放。
-    const std::string &switchToken = freewb::settings::instance().get_cnEnSwitch();
+    const std::string &switchToken = settings::instance().get_cnEnSwitch();
     const auto switchSym = freewb::Key::keySymFromUniqueName(switchToken.c_str());
     if (!switchToken.empty() && switchToken != "KEY_NONE" && freewb::Key::isSameKeySymbol(sym, switchSym) &&
         freewb::Key::hasNoModifier(state))
@@ -305,7 +306,7 @@ static uint64_t fnv1aAppend(uint64_t hash, const void *data, size_t len)
     [client setMarkedText:_preeditText
            selectionRange:NSMakeRange(caret, 0)
          replacementRange:NSMakeRange(NSNotFound, 0)];
-    [client updateComposition];
+    [self updateComposition];
 
     if ([_candidateStrings count] > 0)
     {
