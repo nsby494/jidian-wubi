@@ -110,6 +110,7 @@ message(STATUS "FREEWB_INSTALL_LOCALEDIR: ${FREEWB_INSTALL_LOCALEDIR}")
 configure_file(config.h.in ${CMAKE_SOURCE_DIR}/include/config.h IMMEDIATE @ONLY)
 
 add_subdirectory(src)
+add_subdirectory(tools/mb2index)
 add_subdirectory(data)
 add_subdirectory(help)
 add_subdirectory(resources)
