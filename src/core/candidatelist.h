@@ -1,6 +1,7 @@
 #ifndef CANDIDATELIST_H
 #define CANDIDATELIST_H
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -74,6 +75,7 @@ private:
     int wordCount_ = 5;
     std::string lead_;
     std::string inputCode_;
+    uint64_t pageSignature_ = 0;
     Freewb *freewb_ = nullptr;
 };
 } // namespace freewb

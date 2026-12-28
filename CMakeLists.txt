@@ -82,6 +82,11 @@ endif()
 include(FindPkgConfig)
 include(GNUInstallDirs)
 
+if (${OS_TYPE} STREQUAL "Darwin" AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    # 编译期关闭 DEBUG 日志格式化，进一步降低按键热路径开销。
+    add_definitions(-DSPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_WARN)
+endif()
+
 set(FREEWB_INSTALL_PREFIX ${CMAKE_INSTALL_PREFIX})
 set(FREEWB_INSTALL_INCLUDEDIR ${CMAKE_INSTALL_FULL_INCLUDEDIR})
 set(FREEWB_INSTALL_LIBDIR ${CMAKE_INSTALL_FULL_LIBDIR}/freewb)

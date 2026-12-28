@@ -28,18 +28,33 @@ void CandidateList::loadSettings()
         wordCount_ = 5;
     }
 
+    pageSignature_ = 0;
     FREEWB_DEBUG("will set word count={}", wordCount_);
 }
 
+namespace
+{
+uint64_t fnv1aUpdate(uint64_t h, const void *data, std::size_t len)
+{
+    const auto *p = static_cast<const uint8_t *>(data);
+    for (std::size_t i = 0; i < len; ++i)
+    {
+        h ^= p[i];
+        h *= 1099511628211ULL;
+    }
+    return h;
+}
+} // namespace
+
 void CandidateList::syncVisiblePage()
 {
-    currentPageTexts_.clear();
-    currentPagePrompts_.clear();
-
     const int total = static_cast<int>(allTexts_.size());
     if (total == 0)
     {
         totalPages_ = 0;
+        currentPageTexts_.clear();
+        currentPagePrompts_.clear();
+        pageSignature_ = 0;
         return;
     }
 
@@ -57,6 +72,22 @@ void CandidateList::syncVisiblePage()
     Special *const special = freewb_ != nullptr ? freewb_->special() : nullptr;
     const bool simpTradOn = chttrans != nullptr && chttrans->available();
     const bool specialOn = special != nullptr && special->available();
+
+    // 内容签名未变时跳过逐条字符串拷贝与 OpenCC 转换（按键热路径优化）。
+    uint64_t sig = 14695981039346656037ULL;
+    sig = fnv1aUpdate(sig, &start, sizeof(start));
+    sig = fnv1aUpdate(sig, &end, sizeof(end));
+    sig = fnv1aUpdate(sig, &wordCount_, sizeof(wordCount_));
+    sig = fnv1aUpdate(sig, &codeRemind, sizeof(codeRemind));
+    sig = fnv1aUpdate(sig, &simpTradOn, sizeof(simpTradOn));
+    sig = fnv1aUpdate(sig, &specialOn, sizeof(specialOn));
+    for (const auto &s : allTexts_) sig = fnv1aUpdate(sig, s.data(), s.size());
+    for (const auto &s : allPrompts_) sig = fnv1aUpdate(sig, s.data(), s.size());
+    if (sig == pageSignature_ && !currentPageTexts_.empty()) return;
+    pageSignature_ = sig;
+
+    currentPageTexts_.clear();
+    currentPagePrompts_.clear();
     const int nVisible = end - start;
     const auto n = static_cast<std::size_t>(nVisible);
 
@@ -172,6 +203,7 @@ void CandidateList::clear()
     inputCode_.clear();
     cursor_ = -1;
     pageIndex_ = 0;
+    pageSignature_ = 0;
 }
 
 void CandidateList::setCandidates(std::vector<std::string> texts, std::vector<std::string> prompts,

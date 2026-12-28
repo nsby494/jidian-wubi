@@ -32,6 +32,7 @@ void FreewbLog::init(const LogOption &option)
     spdlog::sink_ptr console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
     sinks.push_back(console_sink);
 
+#ifndef __APPLE__
     try
     {
 #ifdef SPDLOG_HAS_ROTATE_ON_OPEN
@@ -51,11 +52,17 @@ void FreewbLog::init(const LogOption &option)
         m_logger = nullptr;
         return;
     }
+#endif
 
     m_logger = std::make_shared<spdlog::logger>("freewb", sinks.begin(), sinks.end());
     m_logger->set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%^%l%$] [%s:%!:%#] %v");
     m_logger->set_level(level);
+#ifdef __APPLE__
+    // macOS 使用统一日志/控制台，不在按键热路径上写磁盘或 flush。
+    m_logger->flush_on(spdlog::level::err);
+#else
     m_logger->flush_on(level);
+#endif
 
     s_activeLogger.store(m_logger.get());
     s_cleaned.store(false);
@@ -112,7 +119,11 @@ spdlog::level::level_enum FreewbLog::logLevel() const
     {
         return spdlog::level::warn;
     }
+#ifdef __APPLE__
+    const std::string path = std::string(home) + "/Library/Application Support/FreeWB/enable_debug.txt";
+#else
     const std::string path = std::string(home) + "/.local/freewb/enable_debug.txt";
+#endif
     if (access(path.c_str(), F_OK) == 0)
     {
         return spdlog::level::debug;
