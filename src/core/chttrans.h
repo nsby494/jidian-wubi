@@ -25,7 +25,7 @@ public:
     void simpToTrad(std::string &text) const;
 
 private:
-    void loadPair(const std::string &s2tProfile, const std::string &t2sProfile);
+    void loadPair(const std::string &s2tProfile, const std::string &t2sProfile) const;
     void notifyToolbarProperty() const;
 
 private:

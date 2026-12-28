@@ -9,7 +9,7 @@
 namespace freewb
 {
 
-void Chttrans::loadPair(const std::string &s2tProfile, const std::string &t2sProfile)
+void Chttrans::loadPair(const std::string &s2tProfile, const std::string &t2sProfile) const
 {
     const std::string s2tPath = s2tProfile.empty() ? std::string(FREEWB_INSTALL_PKGDATADIR "/s2t/s2t.json") : s2tProfile;
     try
