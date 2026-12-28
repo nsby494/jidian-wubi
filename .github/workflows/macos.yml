@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install dependencies
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-        run: brew install cmake ninja
+      - name: Install cmake/ninja (PyPI wheels)
+        run: |
+          python3 -m pip install --prefix "$HOME/.local" --no-warn-script-location cmake ninja
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build OpenCC 1.4.2 (without tests/plugins)
         run: |
