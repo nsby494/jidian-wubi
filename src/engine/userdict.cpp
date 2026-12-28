@@ -1,6 +1,7 @@
 #include "userdict.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <fstream>
 #include <sstream>
 
@@ -37,10 +38,12 @@ bool UserDict::save() const
         return false;
     }
 
-    std::ofstream out(filePath_, std::ios::binary | std::ios::trunc);
+    // 原子写：先写临时文件再 rename，避免掉电/崩溃留下半截词库。
+    const std::string tmpPath = filePath_ + ".tmp";
+    std::ofstream out(tmpPath, std::ios::binary | std::ios::trunc);
     if (!out)
     {
-        FREEWB_ERROR("UserDict::save: open failed path={}", filePath_);
+        FREEWB_ERROR("UserDict::save: open failed path={}", tmpPath);
         return false;
     }
 
@@ -48,7 +51,20 @@ bool UserDict::save() const
     out << '\n';
     appendSectionEntries(out, Section::DeletedWord, deletedEntries_);
     out << '\n';
-    return static_cast<bool>(out);
+    out.flush();
+    const bool ok = static_cast<bool>(out);
+    out.close();
+    if (!ok)
+    {
+        FREEWB_ERROR("UserDict::save: write failed path={}", tmpPath);
+        return false;
+    }
+    if (std::rename(tmpPath.c_str(), filePath_.c_str()) != 0)
+    {
+        FREEWB_ERROR("UserDict::save: rename failed path={}", filePath_);
+        return false;
+    }
+    return true;
 }
 
 bool UserDict::contains(const std::string &code) const
@@ -83,23 +99,13 @@ void UserDict::appendCandidatesForPrefix(const std::string &code, CandidatePaylo
         return;
     }
 
-    std::vector<std::string> matchedCodes;
-    for (const auto &kv : userEntries_)
+    // 有序 map：一次 lower_bound 即定位前缀连续区间，无需全表扫描/排序/临时分配。
+    for (auto it = userEntries_.lower_bound(code); it != userEntries_.end(); ++it)
     {
-        const std::string &entryCode = kv.first;
-        if (entryCode.size() >= code.size() && entryCode.compare(0, code.size(), code) == 0)
+        const std::string &entryCode = it->first;
+        if (entryCode.size() < code.size() || entryCode.compare(0, code.size(), code) != 0)
         {
-            matchedCodes.push_back(entryCode);
-        }
-    }
-    std::sort(matchedCodes.begin(), matchedCodes.end());
-
-    for (const std::string &entryCode : matchedCodes)
-    {
-        const auto it = userEntries_.find(entryCode);
-        if (it == userEntries_.end())
-        {
-            continue;
+            break;
         }
         for (const std::string &text : it->second)
         {
@@ -270,35 +276,23 @@ bool UserDict::parseFile(const std::string &filePath)
 }
 
 void UserDict::appendSectionEntries(std::ostream &out, Section section,
-                                    const std::unordered_map<std::string, std::vector<std::string>> &entries)
+                                    const std::map<std::string, std::vector<std::string>> &entries)
 {
     out << (section == Section::UserWord ? "[UserWord]\n" : "[DeletedWord]\n");
 
-    std::vector<std::string> keys;
-    keys.reserve(entries.size());
     for (const auto &kv : entries)
     {
-        if (!kv.second.empty())
-        {
-            keys.push_back(kv.first);
-        }
-    }
-    std::sort(keys.begin(), keys.end());
-
-    for (const std::string &code : keys)
-    {
-        const auto it = entries.find(code);
-        if (it == entries.end())
+        if (kv.second.empty())
         {
             continue;
         }
-        std::vector<std::string> texts = it->second;
+        std::vector<std::string> texts = kv.second;
         std::sort(texts.begin(), texts.end());
         for (const std::string &text : texts)
         {
             if (!text.empty())
             {
-                out << code << '=' << text << '\n';
+                out << kv.first << '=' << text << '\n';
             }
         }
     }

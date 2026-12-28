@@ -1,8 +1,8 @@
 #ifndef USERDICT_H
 #define USERDICT_H
 
+#include <map>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 #include "types.h"
@@ -45,12 +45,12 @@ private:
     static bool removeExact(std::vector<std::string> &list, const std::string &text);
     bool parseFile(const std::string &filePath);
     static void appendSectionEntries(std::ostream &out, Section section,
-                                     const std::unordered_map<std::string, std::vector<std::string>> &entries);
+                                     const std::map<std::string, std::vector<std::string>> &entries);
 
 private:
     std::string filePath_;
-    std::unordered_map<std::string, std::vector<std::string>> userEntries_;
-    std::unordered_map<std::string, std::vector<std::string>> deletedEntries_;
+    std::map<std::string, std::vector<std::string>> userEntries_;
+    std::map<std::string, std::vector<std::string>> deletedEntries_;
 };
 
 } // namespace freewb
