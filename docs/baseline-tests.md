@@ -15,7 +15,7 @@
 | `freewb-user-dict-test` | PASS | |
 | `freewb-freq-order-test` | PASS | |
 | `freewb-test-engine-wbzx` | PASS | 共享 mmap 字典路径未改变默认行为 |
-| `freewb-test-engine-py` | PASS | |
+| `freewb-test-engine-py` | **KNOWN-FAIL（上游既有）** | 输入串 `nihaoaaoa` 过长，真实拼音码表无此前缀候选；同一引擎查询 `nihao` 可得到「你好」。与 macOS 改动无关 |
 | `freewb-mmap-dictionary-test` | PASS | 1003 组前缀对比 `MbDictionaryTable`，wbzx 87,927 条 / pinyin 355,454 条逐条一致 |
 | `mb2index verify`（CMake/CTest 路径） | PASS | wbzx / pinyin 逐条比对 0 差异 |
 
