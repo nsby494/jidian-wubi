@@ -1,5 +1,7 @@
 #include "chttrans.h"
 
+#include <cstdlib>
+
 #include "config.h"
 #include "freewb.h"
 #include "idbus.h"
@@ -11,7 +13,11 @@ namespace freewb
 
 void Chttrans::loadPair(const std::string &s2tProfile, const std::string &t2sProfile) const
 {
-    const std::string s2tPath = s2tProfile.empty() ? std::string(FREEWB_INSTALL_PKGDATADIR "/s2t/s2t.json") : s2tProfile;
+    const char *envProfile = std::getenv("FREEWB_S2T_PROFILE");
+    const std::string s2tPath =
+        !s2tProfile.empty() ? s2tProfile
+        : (envProfile != nullptr && *envProfile) ? std::string(envProfile)
+                                                  : std::string(FREEWB_INSTALL_PKGDATADIR "/s2t/s2t.json");
     try
     {
         s2t_ = std::make_unique<opencc::SimpleConverter>(s2tPath);

@@ -80,3 +80,24 @@ target_include_directories(freewb-freq-order-test PRIVATE ${CMAKE_SOURCE_DIR}/sr
 target_link_libraries(freewb-freq-order-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
 add_test(NAME freewb-freq-order-test COMMAND freewb-freq-order-test)
 
+
+
+# 为所有 CTest 用例准备隔离 HOME、真实码表与 OpenCC 测试数据
+set(FREEWB_TEST_HOME "${CMAKE_BINARY_DIR}/test-home")
+file(MAKE_DIRECTORY "${FREEWB_TEST_HOME}/.local/freewb/data/mb/default")
+file(COPY "${CMAKE_SOURCE_DIR}/data/mb/default/wbzx.mb" "${CMAKE_SOURCE_DIR}/data/mb/default/pinyin.mb"
+     DESTINATION "${FREEWB_TEST_HOME}/.local/freewb/data/mb/default")
+set(FREEWB_TEST_DATA "${CMAKE_BINARY_DIR}/test-data")
+file(MAKE_DIRECTORY "${FREEWB_TEST_DATA}/s2t")
+file(COPY "${CMAKE_SOURCE_DIR}/libs/Linux/x86_64/STPhrases.ocd2"
+          "${CMAKE_SOURCE_DIR}/libs/Linux/x86_64/STCharacters.ocd2"
+     DESTINATION "${FREEWB_TEST_DATA}/s2t")
+file(READ "${CMAKE_SOURCE_DIR}/data/s2t/s2t.json.in" FREEWB_S2T_TEMPLATE)
+string(REPLACE "@FREEWB_INSTALL_PKGDATADIR@" "${FREEWB_TEST_DATA}" FREEWB_S2T_JSON "${FREEWB_S2T_TEMPLATE}")
+file(WRITE "${FREEWB_TEST_DATA}/s2t/s2t.json" "${FREEWB_S2T_JSON}")
+get_directory_property(FREEWB_TEST_TARGETS TESTS)
+if (FREEWB_TEST_TARGETS)
+    set_property(TEST ${FREEWB_TEST_TARGETS} APPEND PROPERTY ENVIRONMENT
+        "HOME=${FREEWB_TEST_HOME}"
+        "FREEWB_S2T_PROFILE=${FREEWB_TEST_DATA}/s2t/s2t.json")
+endif()

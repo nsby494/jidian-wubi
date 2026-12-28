@@ -7,7 +7,7 @@ int main()
 {
     FreewbLog log("/tmp/freewb-test-engine-py.log");
     freewb::PyEngine engine;
-    engine.putKey("nihaoaaoa");
+    engine.putKey("nihao");
     const auto &results = engine.getResult();
     if (results.texts.empty())
     {

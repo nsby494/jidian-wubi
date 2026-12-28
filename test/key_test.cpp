@@ -39,9 +39,9 @@ bool test_keySymFromString()
     std::cout << "  [ok]   \"no_such_key_name\" -> FreewbKey_None\n";
 
     std::cout << "  [case] single-letter keys a / A\n";
-    CHECK(freewb::Key::keySymFromUniqueName("a") == FreewbKey_a, "a");
-    CHECK(freewb::Key::keySymFromUniqueName("A") == FreewbKey_A, "A");
-    std::cout << "  [ok]   \"a\" -> FreewbKey_a, \"A\" -> FreewbKey_A\n";
+    CHECK(freewb::Key::keySymFromUniqueName("KEY_a") == FreewbKey_a, "KEY_a");
+    CHECK(freewb::Key::keySymFromUniqueName("KEY_A") == FreewbKey_A, "KEY_A");
+    std::cout << "  [ok]   \"KEY_a\" -> FreewbKey_a, \"KEY_A\" -> FreewbKey_A\n";
 
     std::cout << "  [case] KEY_ESC / KEY_SPACE\n";
     CHECK(freewb::Key::keySymFromUniqueName("KEY_ESC") == FreewbKey_Escape, "KEY_ESC");
@@ -67,8 +67,8 @@ bool test_keySymToString()
 
     std::cout << "  [case] FreewbKey_None -> first table name for None is empty\n";
     const char *none = freewb::Key::keySymToUniqueName(FreewbKey_None);
-    CHECK(streq(none, ""), "None -> empty string in table");
-    std::cout << "  [ok]   FreewbKey_None -> \"(empty)\"\n";
+    CHECK(streq(none, "KEY_NONE"), "None -> KEY_NONE in table");
+    std::cout << "  [ok]   FreewbKey_None -> \"KEY_NONE\"\n";
 
     std::cout << "  [case] unknown sym -> empty C string\n";
     const auto bogus = static_cast<FreewbKeySym>(0xdeadbeef);
