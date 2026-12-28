@@ -61,6 +61,7 @@ TESTS=(
     'freewb-test-engine-wbzx|test/engine_wbzx_test.cpp|-lfreewb-engine-wbzx -lfreewb-utils -lfreewb-core -l:libopencc.so.1.3.2'
     'freewb-test-engine-py|test/engine_py_test.cpp|-lfreewb-engine-py -lfreewb-utils -lfreewb-core -l:libopencc.so.1.3.2'
     'freewb-mmap-dictionary-test|test/mmap_dictionary_test.cpp|-lfreewb-engine-wbzx -lfreewb-utils'
+    'freewb-carbon-key-map-test|test/carbon_key_map_test.cpp|-lfreewb-utils'
 )
 
 # 上游 keysym.h 与 key_test.cpp 的期望不一致（KEY_NONE/"a"），属既有基线失败。
@@ -70,7 +71,13 @@ FAIL=0
 KNOWN=0
 for spec in "${TESTS[@]}"; do
     IFS='|' read -r name src libs <<< "$spec"
-    if g++ ${CFLAGS} -o "${BUILD_DIR}/${name}" "$src" \
+    extra_src=""
+    extra_inc=""
+    if [[ "$name" == "freewb-carbon-key-map-test" ]]; then
+        extra_src="src/imk/CarbonKeyMap.cpp src/utils/key.cpp"
+        extra_inc="-Isrc/imk"
+    fi
+    if g++ ${CFLAGS} ${extra_inc} -o "${BUILD_DIR}/${name}" "$src" ${extra_src} \
         -L"${BUILD_DIR}" -Wl,-rpath,"${BUILD_DIR}" -Wl,-rpath,"${PREBUILT}" ${libs}; then
         if [[ "$name" == "freewb-mmap-dictionary-test" ]]; then
             "${BUILD_DIR}/mb2index" build src/../data/mb/default/wbzx.mb "${BUILD_DIR}/wbzx.fwi" >/dev/null 2>&1 || true

@@ -8,6 +8,8 @@ add_executable(FreeWB
     main.mm
     FreeWBIMKController.h
     FreeWBIMKController.mm
+    CarbonKeyMap.h
+    CarbonKeyMap.cpp
 )
 
 target_compile_options(FreeWB PRIVATE "-fobjc-arc")

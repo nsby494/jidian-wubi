@@ -15,6 +15,15 @@ target_include_directories(freewb-key-test PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
 target_link_libraries(freewb-key-test PRIVATE ${PROJECT_NAME}-utils)
 add_test(NAME freewb-key-test COMMAND freewb-key-test)
 
+if ("${OS_TYPE}" STREQUAL "Darwin")
+    add_executable(freewb-carbon-key-map-test carbon_key_map_test.cpp
+        ${CMAKE_SOURCE_DIR}/src/imk/CarbonKeyMap.cpp ${CMAKE_SOURCE_DIR}/src/utils/key.cpp)
+    target_include_directories(freewb-carbon-key-map-test PRIVATE
+        ${CMAKE_SOURCE_DIR}/src/core ${CMAKE_SOURCE_DIR}/src/imk)
+    target_link_libraries(freewb-carbon-key-map-test PRIVATE ${PROJECT_NAME}-utils)
+    add_test(NAME freewb-carbon-key-map-test COMMAND freewb-carbon-key-map-test)
+endif()
+
 add_executable(freewb-sound-test sound_test.cpp)
 target_include_directories(freewb-sound-test PRIVATE ${CMAKE_SOURCE_DIR}/src/utils)
 target_link_libraries(freewb-sound-test PRIVATE ${PROJECT_NAME}-utils)
