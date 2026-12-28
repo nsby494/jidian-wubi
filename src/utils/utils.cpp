@@ -11,6 +11,10 @@ const std::string userFreewbPath()
     {
         return {};
     }
+#ifdef __APPLE__
+    return std::string(home) + "/Library/Application Support/FreeWB";
+#else
     return std::string(home) + "/.local/freewb";
+#endif
 }
 } // namespace freewb

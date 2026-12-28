@@ -4,6 +4,7 @@
 
 #import <AppKit/AppKit.h>
 #import <os/log.h>
+#import <objc/message.h>
 
 #include <cstdint>
 #include <memory>
@@ -135,6 +136,12 @@
 
 - (NSArray *)candidates
 {
+    return _candidateStrings;
+}
+
+- (NSArray *)candidates:(id)sender
+{
+    (void)sender;
     return _candidateStrings;
 }
 
@@ -299,8 +306,21 @@ static uint64_t fnv1aAppend(uint64_t hash, const void *data, size_t len)
 
     if ([_candidateStrings count] > 0)
     {
-        [_candidates update];
-        [_candidates show];
+        [_candidates setCandidateData:_candidateStrings];
+        // IMKCandidates 的 show 同时存在 show 与 show: 两种形态，运行时选择可用者。
+        SEL showHintSel = NSSelectorFromString(@"show:");
+        if ([_candidates respondsToSelector:showHintSel])
+        {
+            ((void (*)(id, SEL, NSInteger))objc_msgSend)(_candidates, showHintSel, 1);
+        }
+        else
+        {
+            SEL showSel = NSSelectorFromString(@"show");
+            if ([_candidates respondsToSelector:showSel])
+            {
+                ((void (*)(id, SEL))objc_msgSend)(_candidates, showSel);
+            }
+        }
     }
     else
     {
