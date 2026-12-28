@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.6)
 
 project(freewb)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 string(TIMESTAMP FREEWB_VERSION "v4.0 2026.10.10" UTC)
 message(STATUS "FREEWB_VERSION: ${FREEWB_VERSION}")
 
