@@ -31,4 +31,5 @@ endif()
 
 if("${OS_TYPE}" STREQUAL "Darwin" AND ENABLE_IMK)
     add_subdirectory(imk)
+    add_subdirectory(preferences)
 endif()

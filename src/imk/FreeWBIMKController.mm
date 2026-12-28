@@ -51,6 +51,11 @@
     // 候选选字与翻页交由核心引擎处理，避免 IMKCandidates 与引擎重复消费数字键。
     [_candidates setSelectionKeys:@[]];
 
+    [[NSDistributedNotificationCenter defaultCenter] addObserver:self
+                                                        selector:@selector(configChanged:)
+                                                            name:@"org.openkylin.freewb.configChanged"
+                                                          object:nil];
+
     _bridge = std::make_unique<freewb::imk::MacIMKBridge>(self);
     __weak typeof(self) weakSelf = self;
     _engine = std::make_unique<freewb::Freewb>(
@@ -64,8 +69,16 @@
 
 - (void)dealloc
 {
+    [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
     _engine.reset();
     _bridge.reset();
+}
+
+- (void)configChanged:(NSNotification *)note
+{
+    (void)note;
+    _engine->reloadConfig();
+    _lastUiSignature = 0;
 }
 
 #pragma mark - 数据目录
@@ -237,7 +250,7 @@
 
 - (void)openSettings
 {
-    NSString *prefApp = @"/Library/Input Methods/FreeWB.app/Contents/Resources/FreeWBPreferences.app";
+    NSString *prefApp = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"FreeWBPreferences.app"];
     if ([[NSFileManager defaultManager] fileExistsAtPath:prefApp])
     {
         [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:prefApp]];
