@@ -90,7 +90,7 @@ do_configure() {
         -DCMAKE_INSTALL_PREFIX="${INSTALL_PREFIX}" \
         -DENABLE_IMK=On \
         -DENABLE_TEST=On \
-        "${CMAKE_EXTRA[@]}"
+        ${CMAKE_EXTRA[@]+"${CMAKE_EXTRA[@]}"}
 }
 
 do_build() {
