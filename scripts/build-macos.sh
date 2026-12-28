@@ -87,6 +87,7 @@ do_configure() {
         -G Ninja \
         -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" \
         -DCMAKE_OSX_ARCHITECTURES="${osx_arch}" \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
         -DCMAKE_INSTALL_PREFIX="${INSTALL_PREFIX}" \
         -DENABLE_IMK=On \
         -DENABLE_TEST=On \
