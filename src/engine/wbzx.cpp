@@ -540,6 +540,7 @@ bool WbzxEngine::shouldProcessKey(const char *key) const
     }
     else
     {
+        if (sharedDict_ != nullptr) return sharedDict_->inputCodeView().find(key) != std::string_view::npos;
         return mbTable_.strInputCode().find(key) != std::string::npos;
     }
 }

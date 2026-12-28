@@ -213,7 +213,7 @@ std::string MmapDictionary::tableName() const
     return std::string(blob.substr(pos, end == std::string_view::npos ? end : end - pos));
 }
 
-std::string MmapDictionary::inputCode() const
+std::string_view MmapDictionary::inputCodeView() const
 {
     if (!mapped_) return {};
     const uint8_t *meta = mapped_ + metaOffset_;
@@ -223,7 +223,12 @@ std::string MmapDictionary::inputCode() const
     if (pos == std::string_view::npos) return {};
     pos += 10;
     auto end = blob.find('\n', pos);
-    return std::string(blob.substr(pos, end == std::string_view::npos ? end : end - pos));
+    return blob.substr(pos, end == std::string_view::npos ? end : end - pos);
+}
+
+std::string MmapDictionary::inputCode() const
+{
+    return std::string(inputCodeView());
 }
 
 } // namespace freewb

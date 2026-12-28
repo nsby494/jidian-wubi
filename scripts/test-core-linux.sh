@@ -72,6 +72,7 @@ TESTS=(
     'freewb-test-engine-py|test/engine_py_test.cpp|-lfreewb-engine-py -lfreewb-utils -lfreewb-core -l:libopencc.so.1.3.2'
     'freewb-mmap-dictionary-test|test/mmap_dictionary_test.cpp|-lfreewb-engine-wbzx -lfreewb-utils'
     'freewb-carbon-key-map-test|test/carbon_key_map_test.cpp|-lfreewb-utils'
+    'freewb-shared-engine-test|test/shared_dictionary_engine_test.cpp|-lfreewb-engine-wbzx -lfreewb-engine-py -lfreewb-utils'
 )
 
 # 上游 keysym.h 与 key_test.cpp 的期望不一致（KEY_NONE/"a"），属既有基线失败。
@@ -89,10 +90,12 @@ for spec in "${TESTS[@]}"; do
     fi
     if g++ ${CFLAGS} ${extra_inc} -o "${BUILD_DIR}/${name}" "$src" ${extra_src} \
         -L"${BUILD_DIR}" -L"${PREBUILT}" -Wl,-rpath,"${BUILD_DIR}" -Wl,-rpath,"${PREBUILT}" ${libs}; then
-        if [[ "$name" == "freewb-mmap-dictionary-test" ]]; then
-            "${BUILD_DIR}/mb2index" build src/../data/mb/default/wbzx.mb "${BUILD_DIR}/wbzx.fwi" >/dev/null 2>&1 || true
+        if [[ "$name" == "freewb-mmap-dictionary-test" || "$name" == "freewb-shared-engine-test" ]]; then
+            "${BUILD_DIR}/mb2index" build data/mb/default/wbzx.mb "${BUILD_DIR}/wbzx.fwi" >/dev/null 2>&1 || true
+            "${BUILD_DIR}/mb2index" build data/mb/default/pinyin.mb "${BUILD_DIR}/pinyin.fwi" >/dev/null 2>&1 || true
         fi
         if FREEWB_TEST_MB="data/mb/default/wbzx.mb" FREEWB_TEST_FWI="${BUILD_DIR}/wbzx.fwi" \
+            FREEWB_TEST_WBZX_FWI="${BUILD_DIR}/wbzx.fwi" FREEWB_TEST_PY_FWI="${BUILD_DIR}/pinyin.fwi" \
             "${BUILD_DIR}/${name}" > "${BUILD_DIR}/${name}.log" 2>&1; then
             echo "PASS  ${name}"
             PASS=$((PASS + 1))

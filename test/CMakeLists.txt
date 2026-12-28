@@ -57,6 +57,16 @@ target_include_directories(freewb-user-dict-test PRIVATE ${CMAKE_SOURCE_DIR}/src
 target_link_libraries(freewb-user-dict-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)
 add_test(NAME freewb-user-dict-test COMMAND freewb-user-dict-test)
 
+add_executable(freewb-shared-engine-test shared_dictionary_engine_test.cpp)
+target_include_directories(freewb-shared-engine-test PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/engine ${CMAKE_SOURCE_DIR}/src/utils)
+target_link_libraries(freewb-shared-engine-test PRIVATE
+    ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-engine-py ${PROJECT_NAME}-utils)
+add_dependencies(freewb-shared-engine-test freewb-dict-index)
+add_test(NAME freewb-shared-engine-test COMMAND freewb-shared-engine-test)
+set_tests_properties(freewb-shared-engine-test PROPERTIES ENVIRONMENT
+    "FREEWB_TEST_WBZX_FWI=${CMAKE_BINARY_DIR}/wbzx.fwi;FREEWB_TEST_PY_FWI=${CMAKE_BINARY_DIR}/pinyin.fwi")
+
 add_executable(freewb-mmap-dictionary-test mmap_dictionary_test.cpp)
 target_include_directories(freewb-mmap-dictionary-test PRIVATE ${CMAKE_SOURCE_DIR}/src/engine ${CMAKE_SOURCE_DIR}/src/utils)
 target_link_libraries(freewb-mmap-dictionary-test PRIVATE ${PROJECT_NAME}-engine-wbzx ${PROJECT_NAME}-utils)

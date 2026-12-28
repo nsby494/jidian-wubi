@@ -52,6 +52,7 @@ public:
 
     /** 元数据中的 inputCode 字符串（用于兼容码表元信息查询）。 */
     std::string inputCode() const;
+    std::string_view inputCodeView() const;
 
 private:
     uint32_t lowerBoundIndex(std::string_view prefix) const;

@@ -130,6 +130,8 @@ void PyEngine::reloadFreqOrder()
 
 bool PyEngine::shouldProcessKey(const char *key) const
 {
+    if (sharedDict_ != nullptr && key != nullptr)
+        return sharedDict_->inputCodeView().find(key) != std::string_view::npos;
     return mbTable_.strInputCode().find(key) != std::string::npos;
 }
 

@@ -33,6 +33,17 @@
 - (void)setupUserDataDir;
 @end
 
+static uint64_t fnv1aAppend(uint64_t hash, const void *data, size_t len)
+{
+    const uint8_t *p = static_cast<const uint8_t *>(data);
+    for (size_t i = 0; i < len; ++i)
+    {
+        hash ^= p[i];
+        hash *= 1099511628211ULL;
+    }
+    return hash;
+}
+
 @implementation FreeWBIMKController
 
 - (id)initWithServer:(IMKServer *)server delegate:(id)delegate client:(id)inputClient
@@ -272,25 +283,17 @@
 
 #pragma mark - UI 同步（签名 diff，避免无变化重绘）
 
-static uint64_t fnv1aAppend(uint64_t hash, const void *data, size_t len)
-{
-    const uint8_t *p = static_cast<const uint8_t *>(data);
-    for (size_t i = 0; i < len; ++i)
-    {
-        hash ^= p[i];
-        hash *= 1099511628211ULL;
-    }
-    return hash;
-}
-
 - (void)syncUIWithClient:(id)sender
 {
     uint64_t sig = 14695981039346656037ULL;
-    sig = fnv1aAppend(sig, [_preeditText UTF8String], [_preeditText lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
+    const char *preeditBytes = [_preeditText UTF8String];
+    if (preeditBytes != nullptr)
+        sig = fnv1aAppend(sig, preeditBytes, [_preeditText lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
     sig = fnv1aAppend(sig, &_caret, sizeof(_caret));
     for (NSString *s in _candidateStrings)
     {
-        sig = fnv1aAppend(sig, [s UTF8String], [s lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
+        const char *bytes = [s UTF8String];
+        if (bytes != nullptr) sig = fnv1aAppend(sig, bytes, [s lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
     }
     if (sig == _lastUiSignature) return;
     _lastUiSignature = sig;
