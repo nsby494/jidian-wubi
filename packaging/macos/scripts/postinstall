@@ -1,0 +1,5 @@
+#!/bin/bash
+# 安装后：结束旧输入法进程，让 TIS 重新加载新的 bundle。
+killall FreeWB 2>/dev/null || true
+# 提示用户重新登录以刷新输入源（由 system UI 决定，不强制注销）。
+exit 0

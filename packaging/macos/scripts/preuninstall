@@ -1,0 +1,4 @@
+#!/bin/bash
+# 卸载：只移除输入法本体，保留 ~/Library/Application Support/FreeWB 用户词库与配置。
+killall FreeWB 2>/dev/null || true
+exit 0

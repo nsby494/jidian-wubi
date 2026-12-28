@@ -1,0 +1,4 @@
+#!/bin/bash
+# 覆盖安装前：确保旧 bundle 不在运行，避免签名/替换冲突。
+killall FreeWB 2>/dev/null || true
+exit 0
