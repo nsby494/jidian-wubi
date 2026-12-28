@@ -1,7 +1,15 @@
 #ifndef _CONFIG_H_
 #define _CONFIG_H_
 
+#ifndef __APPLE__
 #include <libintl.h>
+#define FREEWB_TEXT_DOMAIN "@PROJECT_NAME@"
+#define _(x) gettext(x)
+#else
+// macOS 不自带 gettext；一期使用源码字符串，需要时可通过 Homebrew gettext 开启。
+#define FREEWB_TEXT_DOMAIN "@PROJECT_NAME@"
+#define _(x) (x)
+#endif
 
 #define FREEWB_VERSION "@FREEWB_VERSION@"
 
@@ -13,9 +21,10 @@
 #define FREEWB_INSTALL_BINDIR "@FREEWB_INSTALL_BINDIR@"
 #define FREEWB_INSTALL_LOCALEDIR "@FREEWB_INSTALL_LOCALEDIR@"
 
+#ifdef __APPLE__
+#define INSTALL_DIR QString(qgetenv("HOME")) + "/Library/Application Support/FreeWB"
+#else
 #define INSTALL_DIR QString(qgetenv("HOME")) + "/.local/freewb"
-
-#define FREEWB_TEXT_DOMAIN "@PROJECT_NAME@"
-#define _(x) gettext(x)
+#endif
 
 #endif //_CONFIG_H_

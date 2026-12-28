@@ -14,7 +14,14 @@ add_library(${PROJECT_NAME}-utils SHARED
 
 target_include_directories(${PROJECT_NAME}-utils PUBLIC ${CMAKE_SOURCE_DIR}/src/utils)
 
-target_link_libraries(${PROJECT_NAME}-utils PUBLIC ${PROJECT_SOURCE_DIR}/libs/${CMAKE_SYSTEM_NAME}/${ARCH_TYPE}/libspdlog.a)
+if ("${OS_TYPE}" STREQUAL "Darwin")
+    # 仓库自带的 libspdlog.a 为 Linux ELF；macOS 直接使用内置 header-only spdlog。
+    target_include_directories(${PROJECT_NAME}-utils PUBLIC ${PROJECT_SOURCE_DIR}/include)
+    target_compile_definitions(${PROJECT_NAME}-utils PUBLIC SPDLOG_COMPILED_LIB=0)
+    target_link_libraries(${PROJECT_NAME}-utils PUBLIC "-framework AudioToolbox")
+else()
+    target_link_libraries(${PROJECT_NAME}-utils PUBLIC ${PROJECT_SOURCE_DIR}/libs/${CMAKE_SYSTEM_NAME}/${ARCH_TYPE}/libspdlog.a)
+endif()
 
 find_package(Threads REQUIRED)
 if (THREADS_FOUND)

@@ -1,5 +1,14 @@
 message(STATUS "building ipc module")
 
+if ("${OS_TYPE}" STREQUAL "Darwin")
+    # macOS 不依赖 D-Bus；真实桥接由 src/imk/MacIMKBridge 提供，此处提供无副作用空实现。
+    add_library(${PROJECT_NAME}-ipc SHARED null_ipc.cpp)
+    target_include_directories(${PROJECT_NAME}-ipc PUBLIC ${CMAKE_SOURCE_DIR}/src/ipc)
+    target_link_libraries(${PROJECT_NAME}-ipc PUBLIC ${PROJECT_NAME}-utils)
+    install(TARGETS ${PROJECT_NAME}-ipc LIBRARY DESTINATION ${FREEWB_INSTALL_LIBDIR})
+    return()
+endif()
+
 set(IPC_SOURCES)
 set(IPC_LINK_LIBS)
 
