@@ -23,7 +23,7 @@ target_include_directories(FreeWB PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-target_compile_options(FreeWB PRIVATE "-fobjc-arc")
+target_compile_options(FreeWB PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
 target_link_libraries(FreeWB PRIVATE
     "-framework InputMethodKit"
     "-framework Cocoa"
