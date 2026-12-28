@@ -79,6 +79,10 @@ do_configure() {
     need_macos "configure"
     local osx_arch
     osx_arch="$(cmake_arch_flag)"
+    # 配置时即锁定 Contents 路径，确保 config.h 中的安装路径指向 bundle 内部。
+    if [[ "${ACTION}" == "bundle" || "${ACTION}" == "pkg" || "${ACTION}" == "all" ]]; then
+        INSTALL_PREFIX="${ROOT_DIR}/FreeWB.app/Contents"
+    fi
     cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" \
         -G Ninja \
         -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" \
@@ -129,6 +133,13 @@ do_check() {
             echo "  FAIL bash -n ${sh#${ROOT_DIR}/}"; ok=0
         fi
     done < <(find "${ROOT_DIR}/scripts" "${ROOT_DIR}/packaging/macos" -name '*.sh' -type f 2>/dev/null)
+    if command -v python3 >/dev/null && [[ -f "${ROOT_DIR}/src/imk/Info.plist.in" ]]; then
+        if python3 -c 'import plistlib,sys; plistlib.loads(sys.stdin.read().encode())' < <(sed 's/@FREEWB_VERSION@/4.0.0/' "${ROOT_DIR}/src/imk/Info.plist.in"); then
+            echo "  OK   Info.plist XML"
+        else
+            echo "  FAIL Info.plist XML"; ok=0
+        fi
+    fi
     [[ $ok -eq 1 ]] || { echo "结构自检未通过" >&2; exit 1; }
     echo "结构自检通过"
 }
