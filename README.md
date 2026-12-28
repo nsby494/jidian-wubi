@@ -121,3 +121,55 @@ ibus restart
 ## 参与贡献
 
 欢迎通过 [Gitee Issues](https://gitee.com/openkylin/freewb/issues) 反馈问题或提交改进。
+
+
+---
+
+## macOS 适配（实验性）
+
+本分支（`macos-port`）提供基于 InputMethodKit 的 macOS 输入法实现，复用核心引擎并以 mmap 方式共享词典。
+
+### 构建（macOS）
+
+```bash
+# 准备依赖：CMake、Ninja、libopencc（dylib + 头文件）
+# 若使用 Homebrew：brew install cmake ninja opencc
+./scripts/build-macos.sh bundle
+```
+
+产物位于 `FreeWB.app`。脚本会完成：
+- 编译 `freewb-core/engine/utils/tools` 与 IMK 外壳；
+- 将 `wbzx.mb` / `pinyin.mb` 编译为 `wbzx.fwi` / `pinyin.fwi` 并安装到 bundle；
+- 组装 `Contents/{MacOS,Frameworks,Resources}` 与 `FreeWBPreferences.app`。
+
+### 安装与启用
+
+```bash
+# 方式一：开发期直接复制
+cp -R FreeWB.app ~/Library/Input\ Methods/
+# 方式二：生成安装包
+./scripts/build-macos.sh pkg
+```
+
+安装后在「系统设置 → 键盘 → 输入法」中添加「极点五笔」（简体/繁体模式）。
+
+### 签名与公证（商店外分发）
+
+```bash
+CODESIGN_IDENTITY="Developer ID Application: ..." ./scripts/sign-macos.sh app
+DEVELOPER_ID_INSTALLER="Developer ID Installer: ..." ./scripts/sign-macos.sh pkg
+NOTARY_PROFILE=freewb ./scripts/sign-macos.sh notarize
+```
+
+### 测试
+
+```bash
+./scripts/build-macos.sh test      # macOS 上运行 CTest
+./scripts/test-core-linux.sh       # 无 CMake 环境下的 Linux 快速回归
+```
+
+### 用户数据位置
+
+- 配置/词库：`~/Library/Application Support/FreeWB/`
+- 日志：发布版静默（DEBUG 编译期裁剪）；开发期可从终端启动查看 stdout
+- 启用 DEBUG 日志：创建 `~/Library/Application Support/FreeWB/enable_debug.txt`

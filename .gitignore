@@ -4,3 +4,9 @@ CMakeLists.txt.user
 .vscode/**
 include/config.h
 .cursor/**
+# macOS 构建产物
+build-macos/
+build-linux/
+install-macos/
+FreeWB.app/
+dist/
